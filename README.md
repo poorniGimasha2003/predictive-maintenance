@@ -17,6 +17,7 @@ CSV data -> Spark (load, explore) -> Feature engineering -> Model -> API -> Dash
 - [x] Loaded and explored the data with PySpark (`explore.py`)
 - [x] Compared failed vs normal machines with `groupBy` and `agg`
 - [x] Engineered a `wear_torque` feature (tool wear x torque) (`features.py`)
+- [x] Cleaned data (renamed columns, removed ID and leakage columns) and saved as Parquet (`features.py`)
 
 ## Key findings
 | | Failed | Normal |
@@ -28,7 +29,6 @@ CSV data -> Spark (load, explore) -> Feature engineering -> Model -> API -> Dash
 Failed machines have higher torque and more tool wear. The combined `wear_torque` feature separates the two groups more strongly (about 70% higher for failures) than either column alone.
 
 ## Planned
-- [ ] Save cleaned data as Parquet
 - [ ] Train a failure classifier, evaluated with recall and F1 (not accuracy)
 - [ ] RAG assistant over maintenance documents
 - [ ] FastAPI prediction endpoint and Streamlit dashboard
@@ -39,6 +39,7 @@ Failed machines have higher torque and more tool wear. The combined `wear_torque
 python3 -m venv venv && source venv/bin/activate
 pip install pyspark pandas
 export JAVA_HOME=$(/usr/libexec/java_home -v 17)   # Java 17 required
+# download the dataset from the link above and save it as data/ai4i.csv
 python explore.py
 python features.py
 ```

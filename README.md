@@ -1,0 +1,47 @@
+# Predictive Maintenance with PySpark
+
+A learning project that explores machine sensor data with **Apache Spark (PySpark)** to understand what happens before a machine fails. The goal is to predict failures early so repairs can be scheduled before a breakdown.
+
+## Dataset
+[AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset) (UCI): 10,000 machine readings with air/process temperature, rotational speed, torque, tool wear and a failure label.
+
+- Only about 3.4% of rows are failures (339 of 10,000), so the data is **imbalanced**.
+- The columns `TWF, HDF, PWF, OSF, RNF` describe the *cause* of a failure, so they must be excluded when training a model (**data leakage**).
+
+## Pipeline
+```
+CSV data -> Spark (load, explore) -> Feature engineering -> Model -> API -> Dashboard
+```
+
+## What is done
+- [x] Loaded and explored the data with PySpark (`explore.py`)
+- [x] Compared failed vs normal machines with `groupBy` and `agg`
+- [x] Engineered a `wear_torque` feature (tool wear x torque) (`features.py`)
+
+## Key findings
+| | Failed | Normal |
+|---|---|---|
+| Avg torque (Nm) | 50.2 | 39.6 |
+| Avg tool wear (min) | 143.8 | 106.7 |
+| Avg wear x torque | 7187.9 | 4213.8 |
+
+Failed machines have higher torque and more tool wear. The combined `wear_torque` feature separates the two groups more strongly (about 70% higher for failures) than either column alone.
+
+## Planned
+- [ ] Save cleaned data as Parquet
+- [ ] Train a failure classifier, evaluated with recall and F1 (not accuracy)
+- [ ] RAG assistant over maintenance documents
+- [ ] FastAPI prediction endpoint and Streamlit dashboard
+- [ ] Docker packaging
+
+## How to run
+```bash
+python3 -m venv venv && source venv/bin/activate
+pip install pyspark pandas
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)   # Java 17 required
+python explore.py
+python features.py
+```
+
+## Tech
+Python, PySpark, Java 17

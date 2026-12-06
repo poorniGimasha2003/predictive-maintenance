@@ -6,8 +6,24 @@ df = spark.read.csv("data/ai4i.csv", header=True, inferSchema=True)
 
 df = df.withColumn("wear_torque", F.col("Tool wear [min]") * F.col("Torque [Nm]"))
 
-df.select("Tool wear [min]", "Torque [Nm]", "wear_torque").show(5)
+# rename to simple names
+names = {
+    "Air temperature [K]": "air_temp",
+    "Process temperature [K]": "process_temp",
+    "Rotational speed [rpm]": "rpm",
+    "Torque [Nm]": "torque",
+    "Tool wear [min]": "tool_wear",
+    "Machine failure": "failure",
+}
+for old, new in names.items():
+    df = df.withColumnRenamed(old, new)
 
-df.groupBy("Machine failure").agg(
-    F.round(F.avg("wear_torque"), 1).alias("avg_wear_torque")
-).show()
+# drop identifiers and leakage columns
+df = df.drop("UDI", "Product ID", "TWF", "HDF", "PWF", "OSF", "RNF")
+
+# save, then read back to check
+df.write.mode("overwrite").parquet("data/clean.parquet")
+
+check = spark.read.parquet("data/clean.parquet")
+check.printSchema()
+print(check.count())

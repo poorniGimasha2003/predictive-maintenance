@@ -28,3 +28,7 @@ model.fit(X_train, y_train)
 
 pred = model.predict(X_test)
 print(classification_report(y_test, pred))
+
+from sklearn.metrics import confusion_matrix
+
+print(confusion_matrix(y_test, pred))

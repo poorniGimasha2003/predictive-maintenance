@@ -19,6 +19,7 @@ CSV data -> Spark (load, explore) -> Feature engineering -> Model -> API -> Dash
 - [x] Engineered a `wear_torque` feature (tool wear x torque) (`features.py`)
 - [x] Cleaned data (renamed columns, removed ID and leakage columns) and saved as Parquet (`features.py`)
 - [x] Trained a Random Forest failure classifier with class weights (`model.py`): failure-class recall 0.72, precision 0.79, F1 0.75
+- [x] Tuned the decision threshold using error costs: lowering it from 0.5 to 0.3 raised failure recall from 68% to 82%, with more false alarms (`model.py`)
 
 ## Key findings
 | | Failed | Normal |

@@ -5,6 +5,7 @@ spark = SparkSession.builder.appName("pm").getOrCreate()
 df = spark.read.csv("data/ai4i.csv", header=True, inferSchema=True)
 
 df = df.withColumn("wear_torque", F.col("Tool wear [min]") * F.col("Torque [Nm]"))
+df = df.withColumn("power", F.col("Torque [Nm]") * F.col("Rotational speed [rpm]"))
 
 # rename to simple names
 names = {
@@ -27,3 +28,4 @@ df.write.mode("overwrite").parquet("data/clean.parquet")
 check = spark.read.parquet("data/clean.parquet")
 check.printSchema()
 print(check.count())
+

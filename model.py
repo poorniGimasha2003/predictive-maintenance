@@ -35,3 +35,17 @@ print(confusion_matrix(y_test, pred))
 
 importances = pd.Series(model.feature_importances_, index=X_train.columns)
 print(importances.sort_values(ascending=False).round(3))
+
+from sklearn.metrics import precision_score, recall_score, f1_score
+
+probs = model.predict_proba(X_test)[:, 1]   # probability of failure
+
+print("threshold  precision  recall  f1    caught  missed  false_alarms")
+for t in [0.5, 0.4, 0.3, 0.2, 0.1]:
+    p = (probs >= t).astype(int)
+    cm = confusion_matrix(y_test, p)
+    print(
+        f"{t:<10} {precision_score(y_test, p):<10.2f} "
+        f"{recall_score(y_test, p):<7.2f} {f1_score(y_test, p):<5.2f} "
+        f"{cm[1][1]:<7} {cm[1][0]:<7} {cm[0][1]}"
+    )

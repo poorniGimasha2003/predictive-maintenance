@@ -32,3 +32,6 @@ print(classification_report(y_test, pred))
 from sklearn.metrics import confusion_matrix
 
 print(confusion_matrix(y_test, pred))
+
+importances = pd.Series(model.feature_importances_, index=X_train.columns)
+print(importances.sort_values(ascending=False).round(3))

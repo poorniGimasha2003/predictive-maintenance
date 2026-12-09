@@ -31,7 +31,6 @@ def ask_llm(prompt):
     )
     return response["message"]["content"]
 
-
-question = "The machine is overheating, what now?"
+question = "How do I change the oil?"
 prompt = build_prompt(question)
 print("ANSWER:\n", ask_llm(prompt))

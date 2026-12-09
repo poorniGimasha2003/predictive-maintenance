@@ -115,9 +115,6 @@ Sign in with the account you made using `python create_user.py`. Supervisors add
 - **RAG**: splitting manuals into sections, searching them with a vector database, and making the LLM answer only from what it finds.
 - **A model is not enough**: combining its probability with the manual's safety rules gives answers a person can act on.
 
-## Next steps
-- [ ] Alert acknowledgement and history
-- [ ] Train on data from a real plant
 
 ## Tech
 Python, PySpark, scikit-learn, FastAPI, Chroma, Ollama (Llama 3.2), SQLite, JWT, React, Vite, Java 17

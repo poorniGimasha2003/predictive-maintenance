@@ -17,6 +17,16 @@ Pages: login, machines, add machine, machine detail (readings, risk, what to do,
 
 Nothing is loaded from the dataset into the app. Machines exist only when a supervisor enters them.
 
+## Screenshots
+
+![Login](docs/screenshots/01-login.png)
+
+![A high-risk machine, with Gearly open](docs/screenshots/04-high-risk-machine.png)
+
+<img src="docs/screenshots/05-gearly-steps.png" alt="Gearly answering with numbered steps" width="360">
+
+Step-by-step use, benefits, limits and future ideas are in the [user guide](docs/MachineMate-guide.md).
+
 ## How it works
 
 ![How MachineMate works](docs/how-it-works.png)
@@ -59,6 +69,7 @@ api.py                                              FastAPI entry point
 server/                                             auth, roles, machines + prediction, manuals, chat
 frontend/                                           React app (Vite)
 docs/manuals/                                       practice maintenance manuals (PDF)
+docs/MachineMate-guide.md, docs/screenshots/        user guide and screenshots
 ```
 
 ## How to run

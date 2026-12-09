@@ -1,14 +1,37 @@
-import joblib
-import pandas as pd
-from assistant import answer
-from fastapi import FastAPI
+"""Predictive Maintenance API. Run with:  uvicorn api:app --reload"""
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-app = FastAPI(title="Predictive Maintenance API")
+from server import db, predictor
+from server.routes import auth, chat, machines, manuals, users
+from server.security import current_user
 
-saved = joblib.load("model.joblib")
-model = saved["model"]
-columns = saved["columns"]
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.init_db()
+    if db.user_count() == 0:
+        print("No users yet. Create the first account with:  python create_user.py")
+    yield
+
+
+app = FastAPI(title="Predictive Maintenance API", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router)
+app.include_router(machines.router)
+app.include_router(chat.router)
+app.include_router(manuals.router)
+app.include_router(users.router)
 
 
 class Reading(BaseModel):
@@ -19,8 +42,6 @@ class Reading(BaseModel):
     torque: float
     tool_wear: float
 
-class Question(BaseModel):
-    question: str
 
 @app.get("/health")
 def health():
@@ -28,23 +49,9 @@ def health():
 
 
 @app.post("/predict")
-def predict(r: Reading):
-    row = {
-        "air_temp": r.air_temp,
-        "process_temp": r.process_temp,
-        "rpm": r.rpm,
-        "torque": r.torque,
-        "tool_wear": r.tool_wear,
-        "wear_torque": r.tool_wear * r.torque,
-        "power": r.torque * r.rpm,
-        "Type_H": r.type == "H",
-        "Type_L": r.type == "L",
-        "Type_M": r.type == "M",
-    }
-    X = pd.DataFrame([row])[columns]
-    prob = float(model.predict_proba(X)[0][1])
-    return {"failure_probability": round(prob, 3), "alert": prob >= 0.3}
-
-@app.post("/ask")
-def ask(q: Question):
-    return {"question": q.question, "answer": answer(q.question)}
+def predict(r: Reading, user=Depends(current_user)):
+    reading = r.model_dump()
+    prob = predictor.failure_probability(reading)
+    status, reasons = predictor.assess(reading, prob)
+    return {"failure_probability": round(prob, 3), "alert": status == "critical",
+            "status": status, "reasons": reasons}

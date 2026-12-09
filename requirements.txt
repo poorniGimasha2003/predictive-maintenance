@@ -1,0 +1,16 @@
+# Data + model
+pyspark
+pandas
+scikit-learn
+pyarrow
+joblib
+# API
+fastapi
+uvicorn
+python-multipart
+pyjwt
+bcrypt
+# Assistant (manuals search + local LLM)
+chromadb
+ollama
+pypdf

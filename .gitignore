@@ -3,3 +3,10 @@ data/clean.parquet/
 __pycache__/
 .DS_Store
 model.joblib
+data/app.db
+data/manuals/
+data/chroma/
+data/.jwt_secret
+node_modules/
+frontend/dist/
+.env

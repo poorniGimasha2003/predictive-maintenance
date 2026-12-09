@@ -22,6 +22,7 @@ CSV data -> Spark (load, explore) -> Feature engineering -> Model -> API -> Dash
 - [x] Tuned the decision threshold using error costs: lowering it from 0.5 to 0.3 raised failure recall from 68% to 82%, with more false alarms (`model.py`)
 - [x] RAG assistant (`ask.py`): manual sections embedded in Chroma, top matches retrieved, local Llama 3.2 (Ollama) answers only from them, and says "I don't know" otherwise. The manual is a small synthetic demo document.
 - [x] FastAPI service (`api.py`): `/health` and `/predict` (failure probability + alert at 0.3 threshold)
+- [x] `/ask` endpoint (`assistant.py`): the RAG assistant is served through the API
 
 ## Key findings
 | | Failed | Normal |
@@ -33,7 +34,6 @@ CSV data -> Spark (load, explore) -> Feature engineering -> Model -> API -> Dash
 Failed machines have higher torque and more tool wear. The combined `wear_torque` feature separates the two groups more strongly (about 70% higher for failures) than either column alone.
 
 ## Planned
-- [ ] `/ask` endpoint for the RAG assistant
 - [ ] Streamlit dashboard
 - [ ] Docker packaging
 

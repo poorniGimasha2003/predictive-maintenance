@@ -1,5 +1,6 @@
 import joblib
 import pandas as pd
+from assistant import answer
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -18,6 +19,8 @@ class Reading(BaseModel):
     torque: float
     tool_wear: float
 
+class Question(BaseModel):
+    question: str
 
 @app.get("/health")
 def health():
@@ -41,3 +44,7 @@ def predict(r: Reading):
     X = pd.DataFrame([row])[columns]
     prob = float(model.predict_proba(X)[0][1])
     return {"failure_probability": round(prob, 3), "alert": prob >= 0.3}
+
+@app.post("/ask")
+def ask(q: Question):
+    return {"question": q.question, "answer": answer(q.question)}

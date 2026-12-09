@@ -28,7 +28,7 @@ Nothing is loaded from the dataset into the app. Machines exist only when a supe
 
 ## Honest limits
 - The model learned from the AI4I 2020 dataset, which is **synthetic data modelled on real industry**, as its authors describe it. It is not from a real plant.
-- Sensor readings are typed in by a supervisor. There is no live sensor feed yet.
+- Sensor readings are typed in by a supervisor.
 - There are no accounts until you create one (`python create_user.py`). No demo data or passwords ship with the app.
 - The practice manuals in `docs/manuals/` were written for this project. Upload them on the Manuals page, or your own PDFs. Scanned PDFs need OCR first.
 - The model misses about a third of failures on unseen data, so the manual-based rules matter and a person should always make the final call.
@@ -46,12 +46,12 @@ Nothing is loaded from the dataset into the app. Machines exist only when a supe
 | Avg tool wear (min) | 143.8 | 106.7 |
 | Avg wear x torque | 7187.9 | 4213.8 |
 
-Failed machines have higher torque and more tool wear. The combined `wear_torque` feature separates the groups more strongly than either column alone. The failure-class results are recall 0.72, precision 0.79 and F1 0.75 at the default threshold.
+Failed machines have higher torque and more tool wear. The combined `wear_torque` feature separates the groups more strongly than either column alone. Those numbers (recall 0.72, precision 0.79, F1 0.75) come from `model.py`, an earlier experiment at the default threshold. The 68% recall quoted above comes from `save_model.py`, which uses the tuned alert threshold of 0.3 on a different 20% split.
 
 ## Project layout
 ```
 explore.py, features.py, model.py                    data exploration and experiments (PySpark, scikit-learn)
-save_model.py                                       trains the final model on 80% of the data
+save_model.py                                       tests on a held-out 20%, then trains the final model on all the data
 create_user.py                                      creates the first supervisor account
 docs/make_manuals.py                                writes the practice manuals into docs/manuals/ (needs: pip install reportlab)
 rag.py, ask.py, assistant.py                        first RAG experiments (command line)
@@ -97,9 +97,16 @@ Sign in with the account you made using `python create_user.py`. Supervisors add
 
 **5. Try it**: sign in, upload the four PDFs from `docs/manuals/` on the Manuals page, then add a machine (for example type L, air 300, process 310, speed 1300, torque 65, tool wear 220) and watch Gearly pop up.
 
-## Planned
-- [ ] Docker packaging (API, web app and Ollama)
+## What I learned
+- **PySpark** is useful for exploring and cleaning data, but a small dataset like this one trains fine in scikit-learn.
+- **Imbalanced data**: with only 3.4% failures, accuracy is misleading. I used class weights, recall and precision, and a tuned alert threshold.
+- **Data leakage**: columns that describe the cause of a failure must not be used to predict it.
+- **RAG**: splitting manuals into sections, searching them with a vector database, and making the LLM answer only from what it finds.
+- **A model is not enough**: combining its probability with the manual's safety rules gives answers a person can act on.
+
+## Next steps
 - [ ] Alert acknowledgement and history
+- [ ] Train on data from a real plant
 
 ## Tech
 Python, PySpark, scikit-learn, FastAPI, Chroma, Ollama (Llama 3.2), SQLite, JWT, React, Vite, Java 17

@@ -18,15 +18,8 @@ Pages: login, machines, add machine, machine detail (readings, risk, what to do,
 Nothing is loaded from the dataset into the app. Machines exist only when a supervisor enters them.
 
 ## How it works
-```
-AI4I dataset -> Spark (explore, clean) -> Parquet -> Random Forest -> model.joblib
-                                                          |
-Manuals (PDF) -> chunks -> Chroma (vector DB) -> Llama 3.2 via Ollama
-                                                          |
-                              FastAPI (login, roles, machines, manuals, chat)
-                                                          |
-                                           React web app (Vite)
-```
+
+![How MachineMate works](docs/how-it-works.png)
 
 - **Model**: Random Forest with class weights (only 3.4% of rows are failures), alert threshold 0.3. `save_model.py` first tests on a held-out 20% (it catches about 68% of failures, 46 of 68, with 7 false alarms), then trains the final model on all records. Readings outside the range the model has seen get a warning.
 - **Status** combines two things: the model's failure probability, and the safety rules from the maintenance manual (tool wear, heat gap, power range, overstrain). The rules give the human-readable reason and the action to take.

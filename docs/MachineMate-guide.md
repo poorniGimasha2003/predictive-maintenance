@@ -1,6 +1,6 @@
 # MachineMate: user guide and project notes
 
-I built MachineMate to practise the full data and ML stack for my internship interview. This document explains what the web app is for, how to use it step by step, what it is good at, and where it falls short.
+This document explains what the web app is for, how to use it step by step, what it is good at, and where it falls short.
 
 ![How MachineMate works](how-it-works.png)
 
